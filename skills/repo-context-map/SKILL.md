@@ -1,20 +1,26 @@
 ---
 name: repo-context-map
-description: Generate a compact AST architecture map of a codebase before making edits. Use when onboarding to an unfamiliar repo, locating entrypoints, or tracing module dependencies across many files. Do NOT use when the user already named the single file to edit.
+description: Generate a ranked, polyglot architecture map of a codebase with detected entrypoints, build/test commands, and internal dependency fan-in before making edits. Use when onboarding to an unfamiliar repo, locating entrypoints, or tracing module dependencies across multiple files. Do NOT use when the user already named the single file to edit or asked for a security/PR audit.
 ---
 
 # Repo Context Map
 
-When exploring an unfamiliar codebase or tracing cross-file dependencies, do NOT read dozens of raw source files into context first.
+Build a ranked structural overview of a Python, JS/TS, Go, or Rust repository before opening raw source files.
 
 ## Workflow
-1. Run the bundled AST mapper script to get a compact structural map:
-   ```bash
-   python3 scripts/map_repo.py <target_dir>
-   ```
-2. Read the compact stdout summary (modules, classes, top-level functions, imports, and line counts).
-3. Open **only** the 1–3 specific files relevant to the user's task.
 
-## Rules
-- Never open more than 3 raw files before running `scripts/map_repo.py`.
-- Keep the final architecture summary concise and cite exact `file:line` locations.
+1. **Run the Ranked Mapper First**:
+   - Execute `scripts/map_repo.py` with a token budget (default `2200`):
+     ```bash
+     python3 scripts/map_repo.py . --budget 2200
+     ```
+   - Narrow to a subsystem or recent branch changes when working in large repos:
+     ```bash
+     python3 scripts/map_repo.py . --focus src/auth
+     python3 scripts/map_repo.py . --changed-since origin/main
+     ```
+2. **Use Fan-In & Entrypoints to Guide Reads**:
+   - Start with files marked `[ENTRY]` or with the highest `fan_in` count in the map, plus the detected build/test commands in the header.
+   - Open only the specific line ranges needed to answer the user's question or plan edits.
+3. **Report Exact Evidence**:
+   - Cite exact `file:line` references from the map and opened slices; if files were omitted by `--budget`, state that explicitly and re-run with `--focus <dir>` if deeper coverage is needed.

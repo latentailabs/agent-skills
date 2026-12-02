@@ -1,23 +1,23 @@
-# Agent Skill Design Rubric (`@LatentAILabs`)
+# Agent Skill Engineering Rubric
 
-Evidence-backed rules measured live on Claude Code (Sonnet 5.5 & Haiku 5.5) and OpenAI Codex CLI:
+## 1. Frontmatter Specification (`agentskills.io` + Claude Code / Codex)
+- **Required**: `name` (lowercase kebab-case `^[a-z0-9]+(-[a-z0-9]+)*$`, `<= 64` chars, matching parent folder) and `description` (`<= 1024` chars, target `<= 150` approx tokens).
+- **YAML Pitfall**: Always quote `description` if it contains `: ` (colon + space), otherwise strict YAML parsers reject the file and the skill fails to load silently.
+- **Optional Control Fields**: `license`, `compatibility`, `metadata`, `allowed-tools` (restrict tool surface), `disable-model-invocation` (manual `/skill` only), `paths` (glob scoping), `context: fork` (isolated subagent execution).
 
-## 1. The 3-Part Router Description Formula (`33.3% -> 100%` Recall)
-Never write polite vague prose like *"Helps with code reviews and Python quality."*
-Always include all 3 clauses:
-- **Action**: Start with an imperative verb (*"Run `scripts/pr_scan.py` to audit..."*).
-- **Positive Triggers**: `"Use when the user asks to <exact phrase 1>, <exact phrase 2>, or <exact phrase 3>."`
-- **Negative Boundary**: `"Do NOT use for <adjacent task A>, <adjacent task B>, or <adjacent task C>."`
+## 2. Routing Description Formula
+Write `description` as router code, not human marketing copy:
+1. **Imperative Action**: What the skill executes or produces.
+2. **Positive Triggers**: `Use when the user asks to <phrase 1>, <phrase 2>, or <phrase 3>.`
+3. **Negative Boundary**: `Do NOT use for <adjacent task A>, <adjacent task B>.`
+4. **Collision Check**: Run `scripts/skill_lint.py` to detect high vocabulary overlap across sibling skills.
 
-## 2. The Trusted Black-Box CLI Rule (`23.8s -> 15.4s`, `2x` Fewer Output Tokens)
-When a skill bundles a deterministic script in `scripts/`, always add this sentence in `SKILL.md`:
-> Treat `scripts/<tool>.py` as a trusted black-box CLI. Run it directly, trust its structured output for the rules it checks, and do NOT read the script's source code or re-grep the repo to double-check the same rules.
+## 3. Bundled Script Standards
+- Every script must accept `--help`, exit `2` on invalid path/usage, exit `1` on blocking findings, and exit `0` when clean.
+- Use relative paths inside the repo (never reject repos located under hidden parent directories like `~/.config/` or `.claude/worktrees/`).
+- Treat deterministic scripts as a **baseline floor, not a ceiling**: state coverage gaps explicitly rather than telling agents not to check logic or edge cases.
 
-## 3. Lean `CLAUDE.md` Budget
-- Keep `CLAUDE.md` / `AGENTS.md` under ~80 lines (build/test commands + top-level repo layout only).
-- Keep each `SKILL.md` under 500 lines (target 20–80 lines).
-- Push deep reference catalogs into `references/` and read them conditionally.
-
-## 4. Zero-Drift Multi-Tool Repo Setup
-- Canonical directory inside git repo: `.agents/skills/` (discovered by OpenAI Codex & `skills.sh`)
-- Symlink for Claude Code project discovery: `mkdir -p .claude && ln -s ../.agents/skills .claude/skills`
+## 4. Cross-Tool Layout & Eval Harness
+- Canonical multi-skill repo layout: `skills/<skill-name>/SKILL.md` (installable via `npx skills add <owner>/<repo>`).
+- Project-level sharing between Codex (`.agents/skills/`) and Claude Code (`.claude/skills/`): use a relative symlink on macOS/Linux (`ln -s ../.agents/skills .claude/skills`), or copy into both directories on Windows where symlinks require elevated privileges.
+- Validate routing empirically with `scripts/skill_eval.py --evals evals/triggers.jsonl --runner claude`.

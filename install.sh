@@ -21,5 +21,5 @@ fi
 echo "Installed skills into $TARGET_DIR/.agents/skills:"
 ls -1 "$TARGET_DIR/.agents/skills"
 echo ""
-echo "Validating with skill_lint.py..."
-python3 "$SCRIPT_DIR/scripts/skill_lint.py" "$TARGET_DIR/.agents/skills"
+echo "Validating with skill_lint.py --strict..."
+python3 "$SCRIPT_DIR/scripts/skill_lint.py" "$TARGET_DIR/.agents/skills" --strict

@@ -1,0 +1,23 @@
+name: Battle Tests & Skill Lint CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: pip install pytest pyyaml
+      - name: Run strict skill linter
+        run: python3 scripts/skill_lint.py skills --strict
+      - name: Validate trigger eval dataset
+        run: python3 skills/skill-architect/scripts/skill_eval.py --evals evals/triggers.jsonl --skills-dir skills --runner dry-run
+      - name: Run adversarial battle-test suite
+        run: pytest -v tests/

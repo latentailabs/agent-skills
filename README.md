@@ -1,8 +1,8 @@
-# Latent AI Labs — Production Agent Skills
+# Latent AI Labs — Production Agent Skills (v2)
 
-Battle-tested, benchmarked **Agent Skills (`SKILL.md`)** for **Claude Code**, **OpenAI Codex CLI**, and **Cursor** — built with 3-tier progressive disclosure, explicit trigger + negative boundaries, and zero-token deterministic Python scripts.
+Battle-tested, polyglot **Agent Skills (`SKILL.md`)** for **Claude Code**, **OpenAI Codex CLI**, and **Cursor** — built against the open [`agentskills.io`](https://agentskills.io) spec with 3-tier progressive disclosure, automated adversarial `pytest` tests, GitHub Actions CI, and a reproducible live trigger-eval harness.
 
-Includes **`skill-architect`** — a meta-skill that generates, refactors, and deterministically lints your own custom skills.
+Includes **`skill-architect`** — a meta-skill + scaffolder + spec linter + live trigger evaluator for building your own custom skills.
 
 ---
 
@@ -14,67 +14,67 @@ Install all 4 skills via the open `skills.sh` CLI:
 npx skills add latentailabs/agent-skills
 ```
 
-Or install a single skill (for example, the meta-skill that builds and audits your own skills):
+Or install a single skill:
 
 ```bash
 npx skills add latentailabs/agent-skills --skill skill-architect
 ```
 
-### Zero-Dependency Git + Symlink Install (Claude Code + Codex Zero Drift)
+### Zero-Dependency Git + Symlink Install (Claude Code + Codex)
 
-OpenAI Codex discovers repo skills in `.agents/skills/` while Claude Code discovers project skills in `.claude/skills/`. Keep one canonical folder and symlink the other:
+OpenAI Codex discovers repo skills in `.agents/skills/` while Claude Code discovers project skills in `.claude/skills/`. Keep one canonical directory and symlink on macOS/Linux (or copy into both on Windows):
 
 ```bash
 git clone https://github.com/latentailabs/agent-skills.git /tmp/latent-skills
 bash /tmp/latent-skills/install.sh .
 ```
 
-Or wire the symlink manually in any git repo:
-
-```bash
-mkdir -p .claude && ln -s ../.agents/skills .claude/skills
-```
-
 ---
 
 ## Included Skills
 
-| Skill | Bundled Script (`0` prompt cost) | Measured Impact | What It Does |
-| :--- | :--- | :--- | :--- |
-| **`skill-architect`** *(Meta-Skill)* | `scripts/skill_lint.py` | Enforces 3-part router + `<500` line budget | Generates new `SKILL.md` packs, converts bloated `CLAUDE.md` files into progressive skills, and validates them deterministically. |
-| **`repo-context-map`** | `scripts/map_repo.py` | **91.6 ms** · `2,031` tok (**92.4× smaller** than 187.7K raw files) · **17% faster** live on Sonnet | Builds a complete Python AST map of classes, functions, imports, and line numbers before the agent opens raw files. |
-| **`pr-ship-check`** | `scripts/pr_scan.py` | **137.1 ms** · `76` tok (**2,469× smaller**) · **23.8s → 15.4s** with trusted black-box rule | Scans Python repos for hardcoded secrets, unsafe `eval()`/`exec()`, `shell=True`, and bare `except:`. Loads `references/severity_rules.md` only on findings. |
-| **`bug-root-cause`** | `scripts/collect_env.py` | **73.8 ms** · `58` tok · **0/3 → 3/3** live trigger recall | Captures a compact git/runtime snapshot, enforces reproducing failures before editing, and blocks style-review false triggers. |
+| Skill | Bundled Scripts | Key Production Features |
+| :--- | :--- | :--- |
+| **`skill-architect`** *(Meta-Skill)* | `scripts/skill_lint.py`, `scripts/new_skill.py`, `scripts/skill_eval.py` | Scaffolds spec-compliant skills, parses real YAML frontmatter, verifies kebab-case names, broken local refs, script `--help`, cross-skill description collisions, and runs live `claude -p` trigger evals (`evals/triggers.jsonl`). |
+| **`pr-ship-check`** | `scripts/pr_scan.py` | **Git-diff-aware** by default (`git diff -U0` added lines only; `--staged`, `--base <ref>`, `--all`). Polyglot secrets (AWS/GitHub/Anthropic/OpenAI/Slack/PEM + high-entropy JSON/YAML/code) + Python AST (`eval`/`exec`, unsafe `yaml.load`, `subprocess shell=True`, `os.system`, SQL f-strings, `except Exception: pass`, `breakpoint`) + JS/TS (`dangerouslySetInnerHTML`, `.only()`, `debugger`) + Shell (`curl \| bash`). Auto-wraps `ruff` when installed, supports `# pr-scan: ignore[rule]`, sorts HIGH before capping, exits `1` on HIGH, and explicitly lists `coverage_gaps`. |
+| **`repo-context-map`** | `scripts/map_repo.py` | **Polyglot** (Python AST, JS/TS/TSX, Go, Rust) via `git ls-files` (honors `.gitignore`). Builds a real internal dependency graph, ranks core files by fan-in centrality, detects entrypoints (`if __name__ == "__main__"`, `package.json`, `pyproject.toml`, `Dockerfile`, `Makefile`), and enforces `--budget`, `--focus`, and `--changed-since`. |
+| **`bug-root-cause`** | `scripts/collect_env.py`, `scripts/repro.py` | Enforces 4-phase debugging (reproduce → trace upstream root cause → write failing regression test first → minimal fix + 3-strike stop rule). `collect_env.py` detects project-local `.venv`/Node/Go/Rust/Docker, lockfile SHA-256 hashes, env vars, and rich git state. `repro.py` runs commands `N` times to measure flake rate, stderr signature hash, and innermost in-repo stack frame. |
 
 ---
 
-## Live Benchmark Results (Claude Code & Codex CLI)
+## Battle-Testing & Reproducible Verification
 
-All numbers below were measured on real production skills (`43` installed skills, `tiktoken cl100k_base`) and a real `43`-file (`14,296`-line) Python codebase:
+Every script in this repository is tested against an adversarial fixture suite (`tests/test_skills_battle.py` — `22` tests covering silent-pass bugs, hidden parent paths like `.claude/worktrees/`, false-positive resistance on `model.eval()` / `yaml.SafeLoader` / `app.run(shell=True)`, broken symlinks, binary files, diff-only hunk scanning, polyglot fan-in graphs, flake detection, BOM-prefixed YAML, and canonical linter sync).
 
-- **Progressive Disclosure (`43` real skills)**:
-  - All docs pasted in `CLAUDE.md`: **`880,519` tokens** (`4.4×` a 200K context window)
-  - Skill bodies only pasted in `CLAUDE.md`: **`91,375` tokens** (`45.7%` of a 200K window)
-  - Tier 1 YAML headers (`SKILL.md` startup): **`5,923` tokens** (**`148.7×` leaner**)
-- **Live Claude Code Sonnet 5.5 PR Audit (`43`-file repo)**:
-  - Bloated `CLAUDE.md`: **`$0.7852`** · `721,496` context tokens · `25.0s`
-  - Naive Skill (agent re-read script & re-grepped): **`$0.1383`** · `23.8s` · `2,290` output tokens
-  - Skill + **Trusted Black-Box CLI Rule**: **`$0.1118`** (**`7.0×` cheaper**) · **`15.4s`** (**`35%` faster**) · `1,044` output tokens (caught a real built-in `eval()` bug at `make_film.py:104`).
-- **Live Claude Code Trigger Recall (`24` live runs across `12` prompts)**:
-  - Vague descriptions: **`3/9` (`33.3%`)** — `6` silent misses (`bug-root-cause`: `0/3`)
-  - 3-part trigger + negative boundary: **`9/9` (`100%`)** · `0/3` false triggers (`50% → 100%` overall accuracy).
-
----
-
-## Validate Your Own Skills
-
-Run the deterministic skill linter locally or in CI:
+Run all local checks yourself:
 
 ```bash
-python3 scripts/skill_lint.py skills/
+# 1. Strict agentskills.io + routing + collision lint (4/4 pass, 0 warnings)
+python3 scripts/skill_lint.py skills --strict
+
+# 2. Adversarial unit & integration battle tests (22 tests)
+pytest -v tests/
+
+# 3. Validate the 16-case trigger eval dataset (offline)
+python3 skills/skill-architect/scripts/skill_eval.py --evals evals/triggers.jsonl --skills-dir skills --runner dry-run
+
+# 4. Run live Claude Code trigger recall & precision eval (12 positive + 4 negative controls)
+python3 skills/skill-architect/scripts/skill_eval.py --evals evals/triggers.jsonl --skills-dir skills --runner claude --model haiku
 ```
 
-Checks enforced: valid YAML frontmatter, kebab-case name matching directory, description length, explicit trigger clause, explicit negative boundary (`Do NOT use for...`), `< 500` line body limit, and valid `scripts/` & `references/` paths.
+Latest live trigger eval (`evals/triggers.jsonl`, `claude:haiku`, `16` prompts across all `4` skills + `4` negative controls):
+- **Recall**: `12/12` (`100%`)
+- **Wrong-skill collisions**: `0/12`
+- **False positives on non-skill prompts**: `0/4` (`0%`)
+- **Overall accuracy**: `16/16` (`100%`)
+
+---
+
+## Companion Frameworks Worth Knowing
+
+- [`anthropics/skills`](https://github.com/anthropics/skills) — Anthropic's official skill collection and `skill-creator` eval methodology.
+- [`agentskills/agentskills`](https://github.com/agentskills/agentskills) — Open Agent Skills specification and `skills-ref` validator.
+- [`obra/superpowers`](https://github.com/obra/superpowers) — Disciplined multi-phase workflows (`systematic-debugging`, TDD, subagent code review).
 
 ---
 

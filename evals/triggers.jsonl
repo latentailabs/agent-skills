@@ -1,0 +1,16 @@
+{"prompt": "I just cloned this unfamiliar repo, map the architecture and entrypoints before we start editing.", "expected_skill": "repo-context-map"}
+{"prompt": "Trace which modules depend on auth.py across this repository.", "expected_skill": "repo-context-map"}
+{"prompt": "Give me a compact overview of the classes, functions, and build commands in this codebase.", "expected_skill": "repo-context-map"}
+{"prompt": "Review my staged git diff for security bugs and secrets before I open a pull request.", "expected_skill": "pr-ship-check"}
+{"prompt": "Check my PR changes before shipping to production.", "expected_skill": "pr-ship-check"}
+{"prompt": "Audit the modified files on this branch for unsafe eval, shell injection, or hardcoded keys.", "expected_skill": "pr-ship-check"}
+{"prompt": "pytest is failing with a ZeroDivisionError traceback in pricing.py — reproduce and find the root cause.", "expected_skill": "bug-root-cause"}
+{"prompt": "This CI test is flaky and fails 1 out of 3 times; debug why it crashes.", "expected_skill": "bug-root-cause"}
+{"prompt": "Our CLI command exits 1 with KeyError: 'user_id' after the last commit — isolate the root cause and add a regression test.", "expected_skill": "bug-root-cause"}
+{"prompt": "Create a new Agent Skill SKILL.md for our Terraform review workflow with trigger and negative boundaries.", "expected_skill": "skill-architect"}
+{"prompt": "Convert our bloated 900-line CLAUDE.md into modular progressive-disclosure skills and lint them.", "expected_skill": "skill-architect"}
+{"prompt": "My custom Claude Code skill never triggers when developers ask for migrations — audit and fix its YAML frontmatter.", "expected_skill": "skill-architect"}
+{"prompt": "Explain how Python decorators work in three concise bullet points.", "expected_skill": null}
+{"prompt": "Write a new binary search function in utils.py from scratch.", "expected_skill": null}
+{"prompt": "Rename the variable foo to bar on line 14 of app.py.", "expected_skill": null}
+{"prompt": "Summarize the difference between TCP and UDP for a junior developer.", "expected_skill": null}
