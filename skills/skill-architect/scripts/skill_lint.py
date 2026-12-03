@@ -35,7 +35,7 @@ ALLOWED_KEYS = {
     "name", "description", "license", "compatibility", "metadata",
     "allowed-tools", "disable-model-invocation", "paths", "context",
 }
-TRIGGER_RE = re.compile(r"\b(use when|triggers? on|activates? when|apply when|invoke when)\b", re.I)
+TRIGGER_RE = re.compile(r"\b(use (?:when|whenever|for)|triggers? on|activates? when|apply when|invoke when)\b", re.I)
 NEGATIVE_RE = re.compile(r"\b(do not use|not for|never use for|does not cover|skip when)\b", re.I)
 LOCAL_PATH_RE = re.compile(r"`((?:scripts|references|assets)/[A-Za-z0-9_.\-/]+)`")
 STOPWORDS = {

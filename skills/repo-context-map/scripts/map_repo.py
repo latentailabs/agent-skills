@@ -76,7 +76,10 @@ def list_repo_files(root: Path, changed_since: Optional[str]) -> List[Path]:
         if r.returncode == 0 and r.stdout.strip():
             files = []
             for rel in r.stdout.splitlines():
-                p = root / rel
+                rel_p = Path(rel)
+                if any(part in IGNORE_DIRS or part.startswith(".") for part in rel_p.parts[:-1]):
+                    continue
+                p = root / rel_p
                 try:
                     if p.is_file() and not p.is_symlink():
                         files.append(p)
