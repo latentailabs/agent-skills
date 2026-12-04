@@ -1,6 +1,6 @@
 # Latent AI Labs — Production Agent Skills (v2)
 
-Polyglot **Agent Skills (`SKILL.md`)** for **Claude Code**, laid out so **OpenAI Codex CLI** can discover them too. Measured live in Claude Code; not yet verified end to end in Codex or Cursor. Built against the open [`agentskills.io`](https://agentskills.io) spec with 3-tier progressive disclosure, automated adversarial `pytest` tests, GitHub Actions CI, and a reproducible live trigger-eval harness.
+Polyglot **Agent Skills (`SKILL.md`)** for **Claude Code**, laid out so **OpenAI Codex CLI** can discover them too. Measured live in Claude Code. Each skill also ran its bundled scripts in Codex CLI and Antigravity (one run each, 4 Dec 2026). Not tested in Cursor. Built against the open [`agentskills.io`](https://agentskills.io) spec with 3-tier progressive disclosure, automated adversarial `pytest` tests, GitHub Actions CI, and a reproducible live trigger-eval harness.
 
 Includes **`skill-architect`** — a meta-skill + scaffolder + spec linter + live trigger evaluator for building your own custom skills.
 
