@@ -10,9 +10,10 @@ Execute deterministic checks first as a **baseline floor (not a ceiling)**, then
 ## Workflow
 
 1. **Run the Diff-Aware Scanner First**:
-   - Execute `scripts/pr_scan.py` (uses `git diff` added lines by default; pass `--staged`, `--base origin/main`, or `--all` as appropriate):
+   - The scanner lives in this skill's own folder (`<skill_dir>/scripts/pr_scan.py`, e.g. `.agents/skills/pr-ship-check/` or `.claude/skills/pr-ship-check/`). Run it by that full path from the repository root. `.agents/` is a hidden folder, so `rg --files` will not list it.
+   - It scans `git diff` added lines by default and falls back to the whole repo on a clean tree. Pass `--all` for a full-repo review, or `--staged` / `--base origin/main`:
      ```bash
-     python3 scripts/pr_scan.py .
+     python3 <skill_dir>/scripts/pr_scan.py --all .
      ```
    - Exit codes: `0` = no blocking findings, `1` = `HIGH` findings detected, `2` = invalid path/usage. Never ignore exit code `2` or `files_scanned == 0` when files were expected.
 2. **Load Remediation Rules When Findings Fire**:
